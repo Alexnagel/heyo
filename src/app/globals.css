@@ -1,0 +1,356 @@
+/*
+ * Liquid Glass, following Apple's "Adopting Liquid Glass" and HIG "Materials":
+ *  - Glass (.glass regular, .glass-clear over media) only in the navigation/control layer.
+ *  - Content (cards, list sections) uses standard materials (.material), never glass.
+ *  - No custom bar backgrounds: a scroll edge effect keeps floating titles legible.
+ *  - Concentric radii, capsule controls, larger list rows, title-case section headers.
+ *  - Honours Reduce Transparency, Increase Contrast and Reduce Motion.
+ */
+
+html,
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Liquid Glass: navigation & control layer only ---- */
+:root .glass,
+:root .glass-clear {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  /* Rim light from the top-left, softer counter-light bottom-right: the lensing edge. */
+  box-shadow:
+    inset 1.5px 1.5px 1px -1px var(--glass-rim),
+    inset -1.5px -1.5px 1px -1px var(--glass-rim-soft),
+    inset 0 0 0 0.5px var(--glass-rim-soft),
+    var(--glass-shadow);
+}
+/* Regular: blurs and adjusts luminosity so text stays legible. */
+:root .glass {
+  background: var(--glass-regular);
+  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.03);
+  backdrop-filter: blur(16px) saturate(1.9) brightness(1.03);
+}
+/* Clear: highly translucent, for controls floating over media (needs a dimming layer behind). */
+:root .glass-clear {
+  background: var(--glass-clear);
+  -webkit-backdrop-filter: blur(5px) saturate(1.7) brightness(1.1);
+  backdrop-filter: blur(5px) saturate(1.7) brightness(1.1);
+}
+/* Specular highlight. */
+.glass::before,
+.glass-clear::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(140% 90% at 15% -10%, var(--glass-sheen), transparent 55%);
+}
+/* Prominent (tinted) glass: reserved for the primary action. */
+:root .glass-prominent {
+  background: color-mix(in srgb, var(--mantine-primary-color-filled) 88%, transparent);
+  color: #fff;
+}
+.glass-capsule {
+  border-radius: 999px;
+}
+.glass-circle {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+/* Glass responds to touch by swelling and lighting up, rather than dimming. */
+.glass-interactive {
+  transition:
+    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    filter 200ms ease;
+}
+.glass-interactive:active {
+  transform: scale(1.1);
+  filter: brightness(1.18) saturate(1.15);
+}
+.glass-interactive:disabled {
+  opacity: 0.4;
+}
+
+/* ---- Standard material: content layer (cards, sections) ---- */
+:root .material {
+  background: var(--material-thin);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  backdrop-filter: blur(30px) saturate(1.7);
+  border: 0;
+}
+
+/* ---- Sheets ---- */
+/* Half sheet: inset from the display edges, floating glass, concentric corners. */
+:root .sheet-half {
+  background: var(--sheet-half);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  border-radius: 44px;
+  box-shadow:
+    inset 1.5px 1.5px 1px -1px var(--glass-rim),
+    inset -1.5px -1.5px 1px -1px var(--glass-rim-soft),
+    0 12px 40px rgba(0, 0, 0, 0.2);
+}
+/* Full-height sheet: more opaque to keep focus on the task. */
+:root .sheet-full {
+  background: var(--sheet-full);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  border-radius: 38px 38px 0 0;
+  box-shadow: inset 0 1px 0 var(--glass-rim-soft);
+}
+
+/* ---- Slider: capsule knob that turns into Liquid Glass while dragging ---- */
+[data-mantine-color-scheme] .mantine-Slider-root {
+  --slider-track-bg: var(--ios-fill);
+  padding-inline: 19px;
+}
+.mantine-Slider-root .mantine-Slider-thumb {
+  width: 38px;
+  height: 24px;
+  border-radius: 12px;
+  background-color: #fff;
+  border: 0;
+  box-shadow:
+    0 0.5px 4px rgba(0, 0, 0, 0.12),
+    0 6px 13px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 280ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.mantine-Slider-root .mantine-Slider-thumb[data-dragging] {
+  transform: translate(-50%, -50%) scale(1.45);
+  background-color: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(1.5px) saturate(2) brightness(1.15);
+  backdrop-filter: blur(1.5px) saturate(2) brightness(1.15);
+  box-shadow:
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.95),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.5),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+/* ---- Lists: larger rows, rounder sections (content layer) ---- */
+.ios-group {
+  background: var(--material-cell);
+  border-radius: 26px;
+  overflow: hidden;
+}
+.ios-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 20px;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+}
+.ios-row + .ios-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--sep-inset, 20px);
+  border-top: 0.5px solid var(--ios-separator);
+}
+button.ios-row:active,
+.ios-row-press:active {
+  background: var(--ios-fill);
+}
+/* Title-style capitalization, not all caps. */
+.ios-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ios-label2);
+  padding: 0 20px 8px;
+  margin-top: 24px;
+}
+.ios-footnote {
+  font-size: 13px;
+  color: var(--ios-label2);
+  padding: 8px 20px 0;
+}
+
+/* ---- Scroll edge effect instead of a bar background ---- */
+.scroll-edge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: calc(env(safe-area-inset-top) + 72px);
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--scroll-edge) 0%, transparent 100%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  transition: opacity 200ms ease;
+}
+.nav-title {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  z-index: 41;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+/* Press feedback for plain (non-glass) controls. */
+.ios-press {
+  transition:
+    opacity 100ms ease,
+    transform 150ms ease;
+}
+.ios-press:active {
+  opacity: 0.55;
+}
+
+/* ---- Ambient backdrop: blurred artwork blobs behind everything ---- */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--ambient-base);
+  pointer-events: none;
+}
+.ambient-blob {
+  position: absolute;
+  width: 85vmax;
+  height: 85vmax;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(90px) saturate(1.8);
+  opacity: var(--ambient-opacity);
+  transition:
+    background-image 600ms ease,
+    opacity 600ms ease;
+}
+/* Media backdrop (now playing): dark, rich, with the 35% dimming layer clear glass needs. */
+.ambient-media {
+  background: #121214;
+}
+.ambient-media .ambient-blob {
+  opacity: 0.85;
+}
+.ambient-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Now playing: always the dark appearance over artwork, like Apple Music ---- */
+.np-scope {
+  color: #fff;
+  --mantine-color-text: #fff;
+  --mantine-color-dimmed: rgba(235, 235, 245, 0.6);
+  --ios-label2: rgba(235, 235, 245, 0.6);
+  --ios-label3: rgba(235, 235, 245, 0.3);
+  --ios-fill: rgba(255, 255, 255, 0.22);
+  --ios-separator: rgba(84, 84, 88, 0.65);
+  --glass-clear: rgba(255, 255, 255, 0.08);
+  --glass-rim: rgba(255, 255, 255, 0.6);
+  --glass-rim-soft: rgba(255, 255, 255, 0.16);
+  --glass-sheen: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --solid-control: #2c2c2e;
+}
+
+/* ---- Accessibility ---- */
+@media (prefers-reduced-transparency: reduce) {
+  :root .glass,
+  :root .glass-clear,
+  :root .material,
+  :root .sheet-half,
+  :root .sheet-full,
+  .scroll-edge,
+  .mantine-Slider-root .mantine-Slider-thumb[data-dragging] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root .glass,
+  :root .glass-clear {
+    background: var(--solid-control);
+  }
+  :root .glass-prominent {
+    background: var(--mantine-primary-color-filled);
+  }
+  :root .material,
+  .ios-group {
+    background: var(--solid-cell);
+  }
+  :root .sheet-half,
+  :root .sheet-full {
+    background: var(--solid-sheet);
+  }
+  .scroll-edge {
+    background: var(--mantine-color-body);
+    -webkit-mask-image: none;
+    mask-image: none;
+    height: calc(env(safe-area-inset-top) + 44px);
+  }
+  .glass::before,
+  .glass-clear::before,
+  .ambient-blob {
+    display: none;
+  }
+  .mantine-Slider-root .mantine-Slider-thumb[data-dragging] {
+    background-color: #fff;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root .glass,
+  :root .glass-clear,
+  :root .material,
+  :root .sheet-half,
+  .ios-group {
+    box-shadow: inset 0 0 0 1px var(--ios-label2);
+  }
+  :root .glass,
+  :root .glass-clear {
+    background: var(--solid-control);
+  }
+  .ios-row + .ios-row::before {
+    border-top-color: var(--ios-label3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .glass-interactive:active {
+    transform: none;
+  }
+}

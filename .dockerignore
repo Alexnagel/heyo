@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+.next
+node_modules
+*.tsbuildinfo
+.env*
+Dockerfile
+.dockerignore
+README.md
+AGENTS.md
+opencode.jsonc
