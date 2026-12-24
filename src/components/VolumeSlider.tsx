@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Group, Slider, UnstyledButton } from "@mantine/core";
-import { IconVolume, IconVolume2, IconVolumeOff } from "@tabler/icons-react";
+import { Group, Slider, Text, UnstyledButton } from "@mantine/core";
+import { IconVolume2, IconVolumeOff } from "@tabler/icons-react";
 
 interface Props {
   value: number;
@@ -13,8 +13,7 @@ interface Props {
 }
 
 /**
- * iOS Control Center–style volume: speaker icons at both ends, thin track, big white thumb.
- * The left icon toggles mute. Keeps its own value while dragging and throttles updates.
+ * iOS Control Center–style volume: mute toggle, thin track, big white thumb, and the level as a number. Keeps its own value while dragging and throttles updates.
  */
 export function VolumeSlider({ value, muted, onChange, onToggleMute, size = "md" }: Props) {
   const [local, setLocal] = useState(value);
@@ -75,7 +74,15 @@ export function VolumeSlider({ value, muted, onChange, onToggleMute, size = "md"
         }}
         aria-label="Volume"
       />
-      <IconVolume size={iconSize} color={dim} style={{ flex: "none" }} />
+      <Text
+        aria-hidden
+        size={size === "sm" ? "sm" : "md"}
+        fw={500}
+        ta="right"
+        style={{ flex: "none", width: "3ch", fontVariantNumeric: "tabular-nums", color: muted ? "var(--ios-label3)" : dim }}
+      >
+        {Math.round(local)}
+      </Text>
     </Group>
   );
 }
