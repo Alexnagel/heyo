@@ -14,7 +14,7 @@
     "@mantine/hooks": "^9.8.1",
     "@mantine/notifications": "^9.8.1",
     "@tabler/icons-react": "^3.52.0",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.0"
   },
